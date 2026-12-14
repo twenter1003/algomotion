@@ -74,6 +74,7 @@ npm run check
 
 - 방문자 수와 문제별 반응은 Umami(`index.html`의 스크립트, 아래 배포 주소에서만 집계)가 셉니다. 문제 화면 맨 아래 '도움 됐어요 / 아쉬워요'는 `reaction-up` / `reaction-down` 이벤트에 `problem`(문제 id) 속성을 붙여 보내고, 같은 브라우저에서는 문제마다 한 번만 셉니다.
 - Vercel 주소(`*.vercel.app`)에서는 Vercel Web Analytics(`@vercel/analytics`)도 켭니다. 주소가 해시(`#/p/<id>`)라 그대로는 모든 화면이 `/`로 잡히므로, 화면이 바뀔 때마다 홈은 `/`, 문제 화면은 `/p/<id>`(묶음 `/p/[id]`)로 페이지뷰를 보냅니다. Hobby 플랜이라 사용자 정의 이벤트는 못 보내서 문제별 반응은 Umami에만 있습니다.
+- 같은 Vercel 주소에서 Speed Insights(`@vercel/speed-insights`)로 실제 방문자 기기의 로딩·반응 속도도 잽니다. 홈(`/`)과 문제 화면(`/p/[id]`)으로 나눠 모읍니다.
 - '의견 보내기'는 Tally 팝업입니다. 폼 ID는 `src/feedback.ts`의 `TALLY_FORM_ID`이고, 비어 있으면 버튼과 링크가 보이지 않습니다. 보던 문제, 단계, 보낸 곳, 기기가 숨은 필드(`problem`, `step`, `source`, `device`)로 붙고, 응답은 Tally의 노션 연동으로 노션 'AlgoMotion 피드백' DB에 쌓입니다.
 - Tally 스크립트는 처음 누를 때만 불러오고, 막혀 있으면 같은 폼을 새 탭으로 엽니다.
 
