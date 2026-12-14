@@ -1,4 +1,5 @@
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import React, { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { findProblem } from './catalog';
 import { FeedbackButton } from './components/FeedbackButton';
@@ -17,7 +18,7 @@ const watchHash = (onChange: () => void) => {
 };
 const readHash = () => window.location.hash;
 
-// Vercel Web Analytics는 Vercel 주소(*.vercel.app)에서만 켠다. 다른 곳(GitHub Pages)에는 /_vercel/insights 스크립트가 없어 404만 난다.
+// Vercel Web Analytics·Speed Insights는 Vercel 주소(*.vercel.app)에서만 켠다. 다른 곳(GitHub Pages)에는 /_vercel/* 스크립트가 없어 404만 난다.
 // 방문 수는 Umami가 두 주소 모두에서 세고, 이쪽은 Vercel 대시보드에서 따로 보는 용도
 const ON_VERCEL = window.location.hostname.endsWith('.vercel.app');
 
@@ -57,6 +58,8 @@ export const App: React.FC = () => {
       {route.page === 'home' ? <HomePage /> : <ProblemPage id={route.id} tools={tools} />}
       {/* route를 넘기면 자동 수집 대신 화면이 바뀔 때마다 이 경로로 페이지뷰를 보낸다(해시 주소라 자동 수집으로는 구분이 안 됨) */}
       {ON_VERCEL && <Analytics route={page.route} path={page.path} />}
+      {/* 실제 방문자 기기에서 잰 로딩·반응 속도(Core Web Vitals). 홈('/')과 문제 화면('/p/[id]')으로 나눠 모은다 */}
+      {ON_VERCEL && <SpeedInsights route={page.route} />}
     </div>
   );
 };
