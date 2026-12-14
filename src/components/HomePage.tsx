@@ -8,6 +8,12 @@ import { GuideModal } from './GuideModal';
 
 const TIERS = [1, 2, 3, 4] as const;
 const FOLD = 5; // 카드에 처음 보이는 문제 수. 넘으면 '더 보기'로 펼친다
+const START_ID = 'target-number'; // 처음 온 사람에게 권하는 첫 문제
+
+// 홈 맨 위 소개에 쓰는 숫자: 열리는 문제 수와 레벨 범위(목록이 바뀌어도 맞게 센다)
+const READY = CATEGORIES.flatMap((c) => c.problems).filter((p) => p.load);
+const LEVELS = READY.map((p) => p.level);
+const LEVEL_RANGE = Math.min(...LEVELS) === Math.max(...LEVELS) ? `Lv.${Math.min(...LEVELS)}` : `Lv.${Math.min(...LEVELS)}~${Math.max(...LEVELS)}`;
 
 // 문제 줄: 레벨, 제목, 정석 풀이 이름, 봤으면 ✓. 준비 중이면 흐리게 두고 누를 수 없다
 const ProblemRow: React.FC<{ meta: ProblemMeta; seen: boolean }> = ({ meta, seen }) => {
@@ -60,7 +66,21 @@ export const HomePage: React.FC = () => {
 
   return (
     <main className="home">
-      <h1 className="sr-only">유형별 문제 목록</h1>
+      {/* 처음 온 사람이 무엇을 하는 곳인지 바로 알게 한다. 첫 문제 권유는 이어 볼 문제가 없을 때만 */}
+      <section className="home-intro" aria-labelledby="home-title">
+        <h1 id="home-title" className="intro-title">
+          코딩테스트 풀이를 <span>한 단계씩 움직이는 그림</span>으로
+        </h1>
+        <p className="intro-sub">
+          프로그래머스 {LEVEL_RANGE} 대표 문제 {READY.length}개를 정석·대안·함정 세 풀이로 보여 줘요. 그림이 움직이는 동안 실행
+          중인 코드 줄과 변수 값도 함께 바뀌어요.
+        </p>
+        {!resume && findProblem(START_ID)?.meta.load && (
+          <a className="btn-primary intro-cta" href={problemHref(START_ID)}>
+            처음이라면 ‘{findProblem(START_ID)!.meta.title}’부터 보기 →
+          </a>
+        )}
+      </section>
       <div className="home-bar">
         <label className="sr-only" htmlFor="home-search">
           문제 찾기
