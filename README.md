@@ -72,9 +72,18 @@ npm run check
 
 ## 의견·통계
 
-- 방문자 수와 문제별 반응은 Umami(`index.html`의 스크립트, `twenter1003.github.io`에서만 집계)가 셉니다. 문제 화면 맨 아래 '도움 됐어요 / 아쉬워요'는 `reaction-up` / `reaction-down` 이벤트에 `problem`(문제 id) 속성을 붙여 보내고, 같은 브라우저에서는 문제마다 한 번만 셉니다.
+- 방문자 수와 문제별 반응은 Umami(`index.html`의 스크립트, 아래 배포 주소에서만 집계)가 셉니다. 문제 화면 맨 아래 '도움 됐어요 / 아쉬워요'는 `reaction-up` / `reaction-down` 이벤트에 `problem`(문제 id) 속성을 붙여 보내고, 같은 브라우저에서는 문제마다 한 번만 셉니다.
 - '의견 보내기'는 Tally 팝업입니다. 폼 ID는 `src/feedback.ts`의 `TALLY_FORM_ID`이고, 비어 있으면 버튼과 링크가 보이지 않습니다. 보던 문제, 단계, 보낸 곳, 기기가 숨은 필드(`problem`, `step`, `source`, `device`)로 붙고, 응답은 Tally의 노션 연동으로 노션 'AlgoMotion 피드백' DB에 쌓입니다.
 - Tally 스크립트는 처음 누를 때만 불러오고, 막혀 있으면 같은 폼을 새 탭으로 엽니다.
+
+## 배포
+
+같은 빌드를 두 곳에 올립니다.
+
+- **GitHub Pages(대표 주소)**: https://twenter1003.github.io/algomotion/ — `gh-pages` 브랜치에 빌드 결과를 올립니다. 이미 열려 있는 화면이 지난 조각 파일을 찾지 못하지 않도록 이전 `assets/` 파일은 지우지 않고 남깁니다. `og.png`도 함께 올립니다.
+- **Vercel**: https://algo-motion.vercel.app/ (`algomotion-two.vercel.app`도 같은 곳) — `main`에 올리면 자동으로 빌드·배포되고, 다른 브랜치와 PR은 미리보기 주소가 따로 생깁니다. Hobby 플랜이라 비상업 개인 용도로만 쓸 수 있습니다(광고를 달면 Pro 필요).
+
+방문자 집계(Umami `data-domains`)와 링크 미리보기(`og:url`은 대표 주소)는 이 주소들을 기준으로 맞춰 두었습니다.
 
 ## 디자인
 
