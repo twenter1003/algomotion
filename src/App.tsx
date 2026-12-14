@@ -1,9 +1,10 @@
+import { Analytics } from '@vercel/analytics/react';
 import React, { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { findProblem } from './catalog';
 import { FeedbackButton } from './components/FeedbackButton';
 import { HomePage } from './components/HomePage';
 import { ProblemPage } from './components/ProblemPage';
-import { parseHash } from './route';
+import { analyticsPage, parseHash } from './route';
 
 // 뒤로 가기에서 브라우저가 스크롤을 제멋대로 되돌려 놓지 않게 한다. 되돌리는 때가 아래 맨 위 이동보다 앞인지 뒤인지에 따라
 // 홈이 맨 위에서 열리기도 하고 전에 보던 자리에서 열리기도 했다
@@ -16,11 +17,16 @@ const watchHash = (onChange: () => void) => {
 };
 const readHash = () => window.location.hash;
 
+// Vercel Web Analytics는 Vercel 주소(*.vercel.app)에서만 켠다. 다른 곳(GitHub Pages)에는 /_vercel/insights 스크립트가 없어 404만 난다.
+// 방문 수는 Umami가 두 주소 모두에서 세고, 이쪽은 Vercel 대시보드에서 따로 보는 용도
+const ON_VERCEL = window.location.hostname.endsWith('.vercel.app');
+
 export const App: React.FC = () => {
   const hash = useSyncExternalStore(watchHash, readHash);
   const route = parseHash(hash);
   const [tools, setTools] = useState<HTMLDivElement | null>(null); // 화면마다 머리줄에 다는 도구 자리(문제 화면의 목록 버튼, 경로, 이전/다음)
   const title = route.page === 'problem' ? findProblem(route.id)?.meta.title : undefined;
+  const page = analyticsPage(route);
 
   useEffect(() => {
     document.title = title ? `${title} · AlgoMotion` : 'AlgoMotion';
@@ -49,6 +55,8 @@ export const App: React.FC = () => {
       </header>
       {/* 문제 화면은 문제가 바뀌어도 그대로 두어 옆 메뉴의 검색, 펼침, 스크롤이 남는다(본문은 ProblemPage 안에서 새로 시작) */}
       {route.page === 'home' ? <HomePage /> : <ProblemPage id={route.id} tools={tools} />}
+      {/* route를 넘기면 자동 수집 대신 화면이 바뀔 때마다 이 경로로 페이지뷰를 보낸다(해시 주소라 자동 수집으로는 구분이 안 됨) */}
+      {ON_VERCEL && <Analytics route={page.route} path={page.path} />}
     </div>
   );
 };
