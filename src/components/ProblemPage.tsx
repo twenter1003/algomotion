@@ -18,6 +18,7 @@ import { Player } from './Player';
 import { RaceView } from './RaceView';
 import { ReactionBar } from './ReactionBar';
 import { Sidebar } from './Sidebar';
+import { SiteNotice } from './SiteNotice';
 
 type Variables = Record<string, string | number>;
 
@@ -122,18 +123,27 @@ const Drawer: React.FC<{ open: boolean; onClose: () => void; children: React.Rea
   );
 };
 
-// 같은 유형 안의 이전/다음 문제. 없거나 준비 중이면 누를 수 없다
-const PagerButton: React.FC<{ to?: ProblemMeta; label: string }> = ({ to, label }) => (
+// 같은 유형 안의 이전/다음 문제. 없거나 준비 중이면 누를 수 없다. 휴대폰 머리줄에서는 '문제'를 빼고 '← 이전', '다음 →'만 보인다
+const PagerButton: React.FC<{ to?: ProblemMeta; dir: 'prev' | 'next' }> = ({ to, dir }) => (
   <button
     type="button"
     className="btn-outline head-btn"
     disabled={!to?.load}
     title={to?.title}
+    aria-label={dir === 'prev' ? '이전 문제' : '다음 문제'}
     onClick={() => {
       if (to) window.location.hash = problemHref(to.id);
     }}
   >
-    {label}
+    {dir === 'prev' ? (
+      <>
+        ← 이전<span className="wide-only"> 문제</span>
+      </>
+    ) : (
+      <>
+        다음<span className="wide-only"> 문제</span> →
+      </>
+    )}
   </button>
 );
 
@@ -208,9 +218,10 @@ export const ProblemPage: React.FC<{ id: string; tools: HTMLElement | null }> = 
               type="button"
               className="btn-outline head-btn list-toggle"
               aria-expanded={listShown}
+              aria-label="문제 목록"
               onClick={() => (wide ? setCollapsed(!collapsed) : setDrawerOpen(true))}
             >
-              <span aria-hidden="true">☰</span> 문제 목록
+              <span aria-hidden="true">☰</span> <span className="wide-only">문제 </span>목록
             </button>
             <p className="crumbs">
               {TIER_NAMES[category.tier]} › {category.name} › {index + 1}/{category.problems.length}
@@ -220,12 +231,13 @@ export const ProblemPage: React.FC<{ id: string; tools: HTMLElement | null }> = 
                 type="button"
                 className="btn-outline head-btn list-toggle"
                 aria-expanded={codeShown}
+                aria-label="코드 칸"
                 onClick={() => setCodeCollapsed((c) => !c)}
               >
-                <span aria-hidden="true">&lt;/&gt;</span> 코드 칸
+                <span aria-hidden="true">&lt;/&gt;</span> 코드<span className="wide-only"> 칸</span>
               </button>
-              <PagerButton to={category.problems[index - 1]} label="← 이전 문제" />
-              <PagerButton to={category.problems[index + 1]} label="다음 문제 →" />
+              <PagerButton to={category.problems[index - 1]} dir="prev" />
+              <PagerButton to={category.problems[index + 1]} dir="next" />
               <FeedbackButton />
             </div>
           </div>,
@@ -464,6 +476,7 @@ const ProblemBody: React.FC<{
         <ApproachNotes approach={approach} />
         <CompareBars problem={problem} vizs={vizs} active={active} />
         <ReactionBar problemId={id} />
+        <SiteNotice />
       </div>
 
       {/* 나란히 비교 중에는 기본적으로 접히며, 펼치면 고른 탭의 코드가 하이라이트 없이 보인다 */}

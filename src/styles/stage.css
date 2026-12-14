@@ -386,6 +386,25 @@
   animation: rise-in 0.3s ease-out both;
 }
 
+/* 좁은 화면에서는 마디 줄이 꽉 차 칩이 다음 줄로 내려가며 그림이 31px씩 오르내렸다(약 10% 틱).
+   칩을 마디 줄 아래 경계에 겹쳐 띄워 높이를 바꾸지 않는다 */
+@media (max-width: 899px) {
+  .phase-bar {
+    position: relative;
+    z-index: 2;
+  }
+
+  .phase-chip {
+    position: absolute;
+    right: 12px;
+    bottom: -15px;
+    padding: 0 6px;
+    border-radius: var(--r-sm);
+    background: var(--sheet);
+    pointer-events: none;
+  }
+}
+
 .readout {
   display: grid;
   gap: 6px;

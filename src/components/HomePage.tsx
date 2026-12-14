@@ -5,6 +5,7 @@ import type { CategoryId, ProblemMeta } from '../engine/model';
 import { progress } from '../progress';
 import { problemHref } from '../route';
 import { GuideModal } from './GuideModal';
+import { SiteNotice } from './SiteNotice';
 
 const TIERS = [1, 2, 3, 4] as const;
 const FOLD = 5; // 카드에 처음 보이는 문제 수. 넘으면 '더 보기'로 펼친다
@@ -157,6 +158,8 @@ export const HomePage: React.FC = () => {
       <p className="home-empty" role="status">
         {!groups.length && <>&lsquo;{q}&rsquo;에 맞는 문제가 없습니다.</>}
       </p>
+
+      <SiteNotice />
 
       <GuideModal isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
     </main>
