@@ -70,6 +70,12 @@ npm run check
 5. `checks`에 `cases`(입출력 예와 직접 만든 사례)와 `random(rand)`(시드를 고정한 난수로 작은 입력을 만드는 생성기)를 넣습니다. `tests/problems.test.ts`의 `EXPECT`에 세 풀이의 한 일의 양과 정답을 적어 두면 그 값도 확인합니다(선택).
 6. `npm run check`가 통과하는지 보고, 브라우저에서 넓은 화면과 휴대폰 폭으로 겹치거나 잘리는 곳이 없는지 확인합니다.
 
+## 의견·통계
+
+- 방문자 수와 문제별 반응은 Umami(`index.html`의 스크립트, `twenter1003.github.io`에서만 집계)가 셉니다. 문제 화면 맨 아래 '도움 됐어요 / 아쉬워요'는 `reaction-up` / `reaction-down` 이벤트에 `problem`(문제 id) 속성을 붙여 보내고, 같은 브라우저에서는 문제마다 한 번만 셉니다.
+- '의견 보내기'는 Tally 팝업입니다. 폼 ID는 `src/feedback.ts`의 `TALLY_FORM_ID`이고, 비어 있으면 버튼과 링크가 보이지 않습니다. 보던 문제, 단계, 보낸 곳, 기기가 숨은 필드(`problem`, `step`, `source`, `device`)로 붙고, 응답은 Tally의 노션 연동으로 노션 'AlgoMotion 피드백' DB에 쌓입니다.
+- Tally 스크립트는 처음 누를 때만 불러오고, 막혀 있으면 같은 폼을 새 탭으로 엽니다.
+
 ## 디자인
 
 모눈 연습장 위에 형광펜으로 알고리즘 상태를 칠하고(노랑: 지금, 파랑: 대기, 초록: 끝남, 분홍: 정답, 주황: 모자라거나 틀림), 빨간펜 ○△✕로 풀이를 채점합니다. 색 토큰은 `src/styles/index.css` 맨 위에 있고, 무대(`src/styles/stage.css`)는 장면 물체의 상태(`tone`)를 그 토큰으로 칠합니다.

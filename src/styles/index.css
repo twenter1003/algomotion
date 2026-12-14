@@ -886,6 +886,8 @@ a:hover {
 
 .pager {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
   margin-left: auto;
 }
@@ -900,6 +902,22 @@ a:hover {
   border-color: var(--line-soft);
   background: var(--inset);
   color: var(--line-strong);
+}
+
+/* 의견 보내기: 홈 머리줄은 오른쪽 끝, 문제 화면은 이전/다음 문제 옆.
+   문제 화면 머리줄은 1280px 미만에서 아이콘만 둬서 한 줄을 지킨다(넓은 화면에서 재생 화면 높이를 남기려고) */
+.app-bar > .feedback-btn {
+  margin-left: auto;
+}
+
+@media (max-width: 1279px) {
+  .pager .feedback-btn {
+    padding: 0 10px;
+  }
+
+  .pager .feedback-label {
+    display: none;
+  }
 }
 
 .list-toggle[aria-expanded='true'] {
@@ -2047,4 +2065,52 @@ a.side-p:hover {
   flex: 1 1 auto;
   border: 0;
   border-radius: 0;
+}
+
+/* --- 문제 화면 맨 아래: 이 문제 설명이 도움이 됐나요?(도움 됐어요 / 아쉬워요)와 의견 보내기 --- */
+
+.reaction-bar {
+  padding: 14px 16px;
+}
+
+.reaction-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.reaction-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.reaction-choices {
+  display: flex;
+  gap: 6px;
+}
+
+/* 알림 자리는 비어 있어도 남겨 둔다(화면 낭독기가 새 문구를 읽게). 빈 동안은 높이와 여백 없음 */
+.reaction-note {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.reaction-note:empty {
+  margin-top: 0;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-btn:hover {
+  color: var(--pen-dark);
 }

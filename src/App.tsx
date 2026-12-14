@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { findProblem } from './catalog';
+import { FeedbackButton } from './components/FeedbackButton';
 import { HomePage } from './components/HomePage';
 import { ProblemPage } from './components/ProblemPage';
 import { parseHash } from './route';
@@ -43,6 +44,8 @@ export const App: React.FC = () => {
           AlgoMotion
         </a>
         <div className="app-tools" ref={setTools} />
+        {/* 문제 화면은 의견 보내기를 머리줄 도구(이전/다음 문제 옆)에 단다 */}
+        {route.page === 'home' && <FeedbackButton />}
       </header>
       {/* 문제 화면은 문제가 바뀌어도 그대로 두어 옆 메뉴의 검색, 펼침, 스크롤이 남는다(본문은 ProblemPage 안에서 새로 시작) */}
       {route.page === 'home' ? <HomePage /> : <ProblemPage id={route.id} tools={tools} />}

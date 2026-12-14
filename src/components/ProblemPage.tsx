@@ -4,14 +4,18 @@ import confetti from 'canvas-confetti';
 import { ChevronRight, ExternalLink, X } from 'lucide-react';
 import { findProblem, TIER_NAMES } from '../catalog';
 import type { CategoryId, CodeHighlights, CodeLanguage, Problem, ProblemMeta } from '../engine/model';
+import { patchFeedbackView, setFeedbackView, stepText } from '../feedback';
 import { progress } from '../progress';
+import { RANK_LABEL } from '../rank';
 import { problemHref } from '../route';
 import { ApproachNotes } from './ApproachNotes';
 import { ApproachTabs } from './ApproachTabs';
 import { CodePanel } from './CodePanel';
 import { CompareBars } from './CompareBars';
+import { FeedbackButton } from './FeedbackButton';
 import { Player } from './Player';
 import { RaceView } from './RaceView';
+import { ReactionBar } from './ReactionBar';
 import { Sidebar } from './Sidebar';
 
 type Variables = Record<string, string | number>;
@@ -221,6 +225,7 @@ export const ProblemPage: React.FC<{ id: string; tools: HTMLElement | null }> = 
               </button>
               <PagerButton to={category.problems[index - 1]} label="← 이전 문제" />
               <PagerButton to={category.problems[index + 1]} label="다음 문제 →" />
+              <FeedbackButton />
             </div>
           </div>,
           tools,
@@ -307,6 +312,15 @@ const ProblemBody: React.FC<{
 
   // 세 풀이의 시각화는 한 번만 만든다(탭, 나란히 비교, 비교 막대가 같이 씀)
   const vizs = useMemo(() => problem?.approaches.map((a) => a.visualize()), [problem]);
+
+  // 의견 보내기에 붙일 지금 문제와 단계. 단계는 Player가 알려 주고, 나란히 비교 중이면 그렇게 적는다. 다른 화면으로 가면 비운다
+  useEffect(() => {
+    patchFeedbackView({ problem: `${meta.title} (${id})` });
+    return () => setFeedbackView({});
+  }, [id, meta.title]);
+  useEffect(() => {
+    if (comparing) patchFeedbackView({ step: '나란히 비교 중' });
+  }, [comparing]);
 
   if (failed) {
     return (
@@ -432,11 +446,15 @@ const ProblemBody: React.FC<{
             onFinish={approach.rank === 'BEST' ? finish : undefined}
             onLinesChange={setLines}
             onVariablesChange={showVariables}
+            onStepChange={(stepIndex, totalSteps) =>
+              patchFeedbackView({ step: stepText(`${RANK_LABEL[approach.rank]} · ${approach.name}`, stepIndex, totalSteps) })
+            }
           />
         )}
 
         <ApproachNotes approach={approach} />
         <CompareBars problem={problem} vizs={vizs} active={active} />
+        <ReactionBar problemId={id} />
       </div>
 
       {/* 나란히 비교 중에는 기본적으로 접히며, 펼치면 고른 탭의 코드가 하이라이트 없이 보인다 */}
