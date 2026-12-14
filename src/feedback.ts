@@ -1,7 +1,7 @@
 // 의견 보내기(Tally 팝업)와 문제별 반응 통계(Umami 이벤트).
 // 팝업에 적은 의견은 Tally가 노션 'AlgoMotion 피드백' DB로 보낸다. 지금 보던 문제, 단계, 기기는 숨은 필드로 함께 붙는다.
 // 폼 ID가 비어 있으면 의견 보내기를 그리지 않는다(폼을 만들기 전에 배포해도 누를 수 없는 버튼이 보이지 않게)
-export const TALLY_FORM_ID: string = '';
+export const TALLY_FORM_ID: string = 'kbYpVj';
 
 export type FeedbackSource = 'header' | 'bottom' | 'thumbs-down';
 
