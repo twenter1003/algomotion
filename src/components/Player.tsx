@@ -40,6 +40,7 @@ function fitHeightOf(section: HTMLElement): number | undefined {
 // 마디 표시줄, 무대, 자막, 흐르는 진행 막대, 틱/단계 조작부와 단축키
 export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFinish, onLinesChange, onVariablesChange, onStepChange }) => {
   const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [touch] = useState(() => window.matchMedia('(hover: none) and (pointer: coarse)').matches); // 키보드 없는 터치 기기면 시작 안내를 버튼으로
   const ticks = useMemo(() => planTicks(viz, { reducedMotion }), [viz, reducedMotion]);
   const totalTicks = ticks.length;
   const totalSteps = viz.steps.length;
@@ -87,7 +88,7 @@ export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFini
   const step = stepIndex >= 0 ? viz.steps[stepIndex] : undefined;
   const lines = tick ? tick.codeHighlights : null;
   const variables = tick ? tick.variables : NO_VARIABLES;
-  const caption = tick?.caption ?? '재생(Space) 또는 다음 틱(→)을 누르면 시작합니다.';
+  const caption = tick?.caption ?? (touch ? '아래 ▶ 재생이나 ‘틱 ›’ 버튼을 누르면 시작합니다.' : '재생(Space) 또는 다음 틱(→)을 누르면 시작합니다.');
   const done = new Set(step?.phases.slice(0, tick?.phaseIndex ?? 0).map((p) => p.label));
   const chip = tick && !cycle.includes(tick.label) ? tick.label : undefined;
   const flowMs = s.animating && ticks[s.index + 1] ? ticks[s.index + 1].duration / s.speed : 0;
