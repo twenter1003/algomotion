@@ -46,8 +46,10 @@ export interface Approach {
 export type CategoryId = 'dfs-bfs' | 'brute-force' | 'dp' | 'greedy' | 'hash' | 'stack-queue'
   | 'binary-search' | 'sort' | 'heap' | 'graph' | 'two-pointer'
   | 'sql-select' | 'sql-aggregate' | 'sql-group-by' | 'sql-is-null' | 'sql-join' | 'sql-string-date';
+// 프로그래머스는 Lv 2·3, 백준은 solved.ac 티어(S 실버, G 골드. 숫자가 작을수록 어렵다)
+export type Level = 2 | 3 | `${'S' | 'G'}${1 | 2 | 3 | 4 | 5}`;
 export interface Problem {
-  id: string; title: string; level: 2 | 3; category: CategoryId; sourceUrl: string;
+  id: string; title: string; level: Level; category: CategoryId; sourceUrl: string;
   description: { summary: string; rules: string[]; examples: { input: string; output: string }[] };
   keyIntuitions: string[];
   demo: { input: unknown[]; label: string };
@@ -55,5 +57,5 @@ export interface Problem {
   approaches: [Approach, Approach, Approach];                       // BEST, ALTERNATIVE, TRAP 순서
   checks: { cases: { args: unknown[]; expected: unknown }[]; random: (rand: () => number) => unknown[] };
 }
-export interface ProblemMeta { id: string; title: string; level: 2 | 3; sourceUrl: string; bestName: string; load?: () => Promise<Problem> }
+export interface ProblemMeta { id: string; title: string; level: Level; sourceUrl: string; bestName: string; load?: () => Promise<Problem> }
 export interface Category { id: CategoryId; name: string; tier: 1 | 2 | 3 | 4; idea: string; problems: ProblemMeta[] }

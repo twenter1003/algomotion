@@ -12,4 +12,6 @@ export const loaders: Record<string, () => Promise<Problem>> = {
   'coin-change': () => import('./coin-change.ts').then((m) => m.default),
   'pulse-subarray': () => import('./pulse-subarray.ts').then((m) => m.default),
   'number-transform': () => import('./number-transform.ts').then((m) => m.default),
+  knapsack: () => import('./knapsack.ts').then((m) => m.default),
+  lis: () => import('./lis.ts').then((m) => m.default),
 };
