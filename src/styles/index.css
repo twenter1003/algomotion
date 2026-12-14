@@ -172,6 +172,19 @@ a:hover {
   color: #fff;
 }
 
+/* 백준 solved.ac 티어: 실버는 회색, 골드는 금색 테두리 */
+.level-chip.lv-s {
+  border: 1px solid var(--line-strong);
+  background: var(--inset);
+  color: var(--ink-2);
+}
+
+.level-chip.lv-g {
+  border: 1px solid var(--trail-line);
+  background: var(--hl-note);
+  color: var(--ink);
+}
+
 .segmented {
   display: flex;
   gap: 2px;
@@ -409,6 +422,11 @@ a:hover {
 
 .io-output {
   font-weight: 600;
+}
+
+/* 백준 예제처럼 여러 줄인 입력은 줄을 지켜 보여 줍니다 */
+.io-table code {
+  white-space: pre-wrap;
 }
 
 /* ==========================================================================

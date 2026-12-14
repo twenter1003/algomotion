@@ -8,4 +8,6 @@ export const loaders: Record<string, () => Promise<Problem>> = {
   'puzzle-challenge': () => import('./puzzle-challenge.ts').then((m) => m.default),
   'gold-silver': () => import('./gold-silver.ts').then((m) => m.default),
   'fifo-scheduling': () => import('./fifo-scheduling.ts').then((m) => m.default),
+  'tree-cutting': () => import('./tree-cutting.ts').then((m) => m.default),
+  'router-install': () => import('./router-install.ts').then((m) => m.default),
 };
