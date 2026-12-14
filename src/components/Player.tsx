@@ -14,6 +14,7 @@ interface PlayerProps {
   onLinesChange?: (lines: CodeHighlights | null) => void;
   onVariablesChange?: (variables: Record<string, string | number>) => void;
   onStepChange?: (stepIndex: number, totalSteps: number) => void; // 보이는 단계가 바뀔 때(-1이면 시작 전). 의견 보내기에 붙인다
+  peek?: (lines: CodeHighlights | null) => React.ReactNode; // 자막 아래에 붙일 '실행 중인 줄'. 코드와 언어를 아는 문제 화면이 그린다
 }
 
 const NO_VARIABLES: Record<string, string | number> = {};
@@ -38,7 +39,7 @@ function fitHeightOf(section: HTMLElement): number | undefined {
 }
 
 // 마디 표시줄, 무대, 자막, 흐르는 진행 막대, 틱/단계 조작부와 단축키
-export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFinish, onLinesChange, onVariablesChange, onStepChange }) => {
+export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFinish, onLinesChange, onVariablesChange, onStepChange, peek }) => {
   const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [touch] = useState(() => window.matchMedia('(hover: none) and (pointer: coarse)').matches); // 키보드 없는 터치 기기면 시작 안내를 버튼으로
   const ticks = useMemo(() => planTicks(viz, { reducedMotion }), [viz, reducedMotion]);
@@ -213,6 +214,7 @@ export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFini
             {caption}
           </span>
         </p>
+        {peek?.(lines)}
       </div>
 
       <PlayerControls

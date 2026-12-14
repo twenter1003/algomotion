@@ -434,9 +434,83 @@
   line-height: 1.5;
 }
 
+/* 휴대폰 폭에서는 자막이 세 줄까지 자주 늘어나(약 4틱 중 1틱) 아래 조작 버튼이 오르내렸다. 세 줄 자리를 늘 잡아 둔다 */
+@media (max-width: 559px) {
+  .caption {
+    min-height: 4.5em;
+  }
+}
+
 .caption-text {
   display: block;
   animation: rise-in 0.24s ease-out;
+}
+
+/* 자막 아래 '실행 중인 줄': 코드 칸이 그림 옆에 없을 때만 보인다(900px 미만, 또는 코드 칸을 접었을 때).
+   두 줄 높이로 고정해 재생 중에 아래 조작 버튼이 위아래로 움직이지 않게 한다 */
+.code-peek {
+  min-width: 0; /* 그리드 칸이 긴 코드 줄만큼 넓어져 재생 칸 밖으로 밀리지 않게 */
+  padding: 6px 12px 8px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--hl-yellow);
+  border-radius: var(--r-sm);
+  background: var(--code-bg);
+}
+
+.code-peek-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.code-peek-all {
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.code-peek-body {
+  height: 3.2em;
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--ink);
+  font: 13px/1.6 var(--font-mono);
+}
+
+.code-peek-line {
+  display: block;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+
+.code-peek-no {
+  display: inline-block;
+  min-width: 2ch;
+  margin-right: 10px;
+  color: var(--ink-3);
+  text-align: right;
+  user-select: none;
+}
+
+.code-peek-line.is-empty {
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+
+@media (min-width: 900px) {
+  .problem-page.has-code .code-peek {
+    display: none;
+  }
 }
 
 @keyframes rise-in {

@@ -11,6 +11,7 @@ import { problemHref } from '../route';
 import { ApproachNotes } from './ApproachNotes';
 import { ApproachTabs } from './ApproachTabs';
 import { CodePanel } from './CodePanel';
+import { CodePeek } from './CodePeek';
 import { CompareBars } from './CompareBars';
 import { FeedbackButton } from './FeedbackButton';
 import { Player } from './Player';
@@ -358,6 +359,11 @@ const ProblemBody: React.FC<{
     onSeen();
     celebrate();
   };
+  // '실행 중인 줄'의 '전체 코드 ↓': 좁은 화면에서 아래로 내려간 코드 칸으로 옮겨 간다
+  const showCode = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('.code-panel')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
 
   return (
     <>
@@ -449,6 +455,9 @@ const ProblemBody: React.FC<{
             onStepChange={(stepIndex, totalSteps) =>
               patchFeedbackView({ step: stepText(`${RANK_LABEL[approach.rank]} · ${approach.name}`, stepIndex, totalSteps) })
             }
+            peek={(current) => (
+              <CodePeek code={approach.code} lines={current} language={language} onShowAll={codeShown ? showCode : undefined} />
+            )}
           />
         )}
 
