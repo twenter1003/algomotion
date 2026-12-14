@@ -41,7 +41,7 @@ export function createProgress(storage: Pick<Storage, 'getItem' | 'setItem'> | n
 }
 
 // 쿠키를 막은 브라우저에서는 localStorage를 꺼내기만 해도 예외가 난다(Node에는 window가 없어 여기서 null)
-const browserStorage = () => {
+export const browserStorage = () => {
   try {
     return window.localStorage;
   } catch {

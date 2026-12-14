@@ -13,6 +13,7 @@ interface PlayerProps {
   onFinish?: () => void;
   onLinesChange?: (lines: CodeHighlights | null) => void;
   onVariablesChange?: (variables: Record<string, string | number>) => void;
+  onStepChange?: (stepIndex: number, totalSteps: number) => void; // 보이는 단계가 바뀔 때(-1이면 시작 전). 의견 보내기에 붙인다
 }
 
 const NO_VARIABLES: Record<string, string | number> = {};
@@ -37,7 +38,7 @@ function fitHeightOf(section: HTMLElement): number | undefined {
 }
 
 // 마디 표시줄, 무대, 자막, 흐르는 진행 막대, 틱/단계 조작부와 단축키
-export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFinish, onLinesChange, onVariablesChange }) => {
+export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFinish, onLinesChange, onVariablesChange, onStepChange }) => {
   const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const ticks = useMemo(() => planTicks(viz, { reducedMotion }), [viz, reducedMotion]);
   const totalTicks = ticks.length;
@@ -50,9 +51,9 @@ export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFini
   const cycle = useMemo(() => cycleLabels(viz), [viz]);
 
   // 연출을 시작할 때 읽는 값: 속도는 다음 틱부터 적용하고, 알림 함수는 늘 최신 것을 쓴다
-  const latest = useRef({ speed: s.speed, tickPause, onFinish, onLinesChange, onVariablesChange });
+  const latest = useRef({ speed: s.speed, tickPause, onFinish, onLinesChange, onVariablesChange, onStepChange });
   useEffect(() => {
-    latest.current = { speed: s.speed, tickPause, onFinish, onLinesChange, onVariablesChange };
+    latest.current = { speed: s.speed, tickPause, onFinish, onLinesChange, onVariablesChange, onStepChange };
   });
 
   // 멈춰 있으면 지금 틱의 끝난 장면을 그리고, 연출 중이면 다음 틱을 연출한다.
@@ -122,6 +123,9 @@ export const Player: React.FC<PlayerProps> = ({ viz, demoLabel, workUnit, onFini
   useEffect(() => {
     latest.current.onVariablesChange?.(variables);
   }, [variables]);
+  useEffect(() => {
+    latest.current.onStepChange?.(stepIndex, totalSteps);
+  }, [stepIndex, totalSteps]);
   useEffect(() => {
     if (s.index === totalTicks - 1 && totalTicks > 0) latest.current.onFinish?.();
   }, [s.index, totalTicks]);
