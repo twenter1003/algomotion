@@ -1,9 +1,8 @@
-import type { Category, CategoryId, Level, ProblemMeta } from './engine/model.ts';
+import type { Category, CategoryId, ProblemMeta } from './engine/model.ts';
 import { LOADERS } from './problems/registry.ts';
 
 // 빈도 단계, 유형, 문제 목록. 홈과 옆 메뉴는 이 가벼운 정보만으로 그리고, 문제 본문은 열 때 load로 불러온다.
 // 유형 이름과 핵심 발상은 catalog.html 시안, 문제(제목, 레벨, 문제 번호, 정석 풀이)는 설계서 4.4 표를 따른다.
-// 백준 문제의 제목·번호·예제는 원문과 대조했다(BFS·DP 4문제는 2026-12-14, 나머지 6문제는 2026-12-15). 레벨은 solved.ac 티어인데, 두 날 모두 solved.ac에 접속하지 못해 알려진 값으로 적었다(확인 필요).
 export const TIER_NAMES: Record<1 | 2 | 3 | 4, string> = {
   1: '아주 자주 나와요',
   2: '자주 나와요',
@@ -11,23 +10,17 @@ export const TIER_NAMES: Record<1 | 2 | 3 | 4, string> = {
   4: 'SQL 고득점 Kit',
 };
 
-// 한 유형에 두 사이트의 문제가 섞인다. 레벨이 Lv 숫자면 num은 프로그래머스 문제 번호, solved.ac 티어('G5')면 백준 문제 번호다
-type Row = [id: string, title: string, level: Level, num: number, bestName: string];
-const sourceUrl = (level: Level, num: number) =>
-  typeof level === 'number' ? `https://school.programmers.co.kr/learn/courses/30/lessons/${num}` : `https://www.acmicpc.net/problem/${num}`;
+type Row = [id: string, title: string, level: 2 | 3, lesson: number, bestName: string];
 
 // load가 없으면 준비 중인 문제다
 const category = (id: CategoryId, name: string, tier: 1 | 2 | 3 | 4, idea: string, rows: Row[]): Category => ({
   id, name, tier, idea,
-  problems: rows.map(([pid, title, level, num, bestName]) => ({
+  problems: rows.map(([pid, title, level, lesson, bestName]) => ({
     id: pid, title, level, bestName,
-    sourceUrl: sourceUrl(level, num),
+    sourceUrl: `https://school.programmers.co.kr/learn/courses/30/lessons/${lesson}`,
     load: LOADERS[pid],
   })),
 });
-
-// 원문 사이트 이름: 문제 화면의 '…에서 원문 보기'에 쓴다
-export const sourceName = (url: string) => (url.startsWith('https://www.acmicpc.net/') ? '백준' : '프로그래머스');
 
 export const CATEGORIES: Category[] = [
   category('dfs-bfs', 'DFS/BFS', 1, '가까운 곳부터 넓히거나(BFS) 끝까지 파고들며(DFS) 이어진 곳을 모두 찾습니다.', [
@@ -41,8 +34,6 @@ export const CATEGORIES: Category[] = [
     ['maze-escape', '미로 탈출', 2, 159993, 'BFS 두 번'],
     ['ricochet-robot', '리코쳇 로봇', 2, 169199, 'BFS 미끄러지기'],
     ['oil-drilling', '석유 시추', 2, 250136, 'BFS 영역 + 열 합산'],
-    ['tomato', '토마토', 'G5', 7576, '다중 출발점 BFS'],
-    ['hide-and-seek', '숨바꼭질', 'S1', 1697, '수직선 BFS'],
   ]),
   category('brute-force', '완전탐색', 1, '가능한 경우를 빠짐없이 만들어 보고, 안 되는 가지는 일찍 쳐냅니다.', [
     ['prime-finder', '소수 찾기', 2, 42839, '순열 + 소수 판정'],
@@ -67,8 +58,6 @@ export const CATEGORIES: Category[] = [
     ['coin-change', '거스름돈', 3, 12907, '동전 조합 수'],
     ['pulse-subarray', '연속 펄스 부분 수열의 합', 3, 161988, '최대 부분합'],
     ['number-transform', '숫자 변환하기', 2, 154538, '최소 연산 표'],
-    ['knapsack', '평범한 배낭', 'G5', 12865, '무게별 최대 가치 표'],
-    ['lis', '가장 긴 증가하는 부분 수열', 'S2', 11053, '끝나는 칸별 길이 표'],
   ]),
   category('greedy', '그리디', 1, '매 순간 가장 좋아 보이는 선택을 하고, 그게 전체 최적인 이유를 확인합니다.', [
     ['joystick', '조이스틱', 2, 42860, '좌우 이동 최소'],
@@ -105,8 +94,6 @@ export const CATEGORIES: Category[] = [
     ['puzzle-challenge', '퍼즐 게임 챌린지', 2, 340212, '숙련도를 이분 탐색'],
     ['gold-silver', '금과 은 운반하기', 3, 86053, '시간을 이분 탐색'],
     ['fifo-scheduling', '선입 선출 스케줄링', 3, 12920, '시간을 이분 탐색'],
-    ['tree-cutting', '나무 자르기', 'S2', 2805, '높이를 이분 탐색'],
-    ['router-install', '공유기 설치', 'G4', 2110, '거리를 이분 탐색'],
   ]),
   category('sort', '정렬', 2, '순서를 맞춰 두면 보이지 않던 규칙이 보입니다.', [
     ['largest-number', '가장 큰 수', 2, 42746, '이어 붙여 비교'],
@@ -122,21 +109,17 @@ export const CATEGORIES: Category[] = [
     ['double-priority-queue', '이중우선순위큐', 3, 42628, '힙 두 개'],
     ['defense-game', '디펜스 게임', 2, 142085, '막은 라운드 최소 힙'],
   ]),
-  category('graph', '그래프', 3, '가중치 있는 최단 경로와 이어진 묶음, 먼저 끝내야 할 일부터 처리하는 순서(위상 정렬)를 다룹니다.', [
+  category('graph', '그래프', 3, '가중치 있는 최단 경로와, 이어진 묶음을 다룹니다.', [
     ['delivery', '배달', 2, 12978, '다익스트라'],
     ['farthest-node', '가장 먼 노드', 3, 49189, 'BFS 거리'],
     ['connect-islands', '섬 연결하기', 3, 42861, '크루스칼 + 유니온 파인드'],
     ['shared-taxi', '합승 택시 요금', 3, 72413, '플로이드 와셜'],
-    ['acm-craft', 'ACM Craft', 'G3', 1005, '위상 정렬 + DP'],
-    ['disjoint-set', '집합의 표현', 'G5', 1717, '유니온 파인드'],
   ]),
-  category('two-pointer', '투 포인터·누적 합', 3, '두 손가락을 옮기며 구간의 합이나 범위를 한 번에 훑고, 앞에서부터 쌓은 합으로 구간 합을 뺄셈 한 번에 구합니다.', [
+  category('two-pointer', '투 포인터', 3, '두 손가락을 옮기며 구간의 합이나 범위를 한 번에 훑습니다.', [
     ['consecutive-subsequence', '연속된 부분 수열의 합', 2, 178870, '구간 늘리고 줄이기'],
     ['gem-shopping', '보석 쇼핑', 3, 67258, '모든 종류를 담는 최소 구간'],
     ['equal-queues', '두 큐 합 같게 만들기', 2, 118667, '큰 쪽에서 옮기기'],
     ['number-expression', '숫자의 표현', 2, 12924, '연속 합 구간'],
-    ['range-sum', '구간 합 구하기 4', 'S3', 11659, '누적 합'],
-    ['two-solutions', '두 용액', 'G5', 2470, '정렬 + 양 끝 투 포인터'],
   ]),
   category('sql-select', 'SQL · SELECT', 4, '조건(WHERE)에 맞는 행을 고르고 원하는 기준(ORDER BY)으로 정렬해 출력합니다.', [
     ['march-female-members', '3월에 태어난 여성 회원 목록 출력하기', 2, 131120, 'WHERE 3월·여성·IS NOT NULL'],

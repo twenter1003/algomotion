@@ -5,31 +5,22 @@ import type { CategoryId, ProblemMeta } from '../engine/model';
 import { progress } from '../progress';
 import { problemHref } from '../route';
 import { GuideModal } from './GuideModal';
-import { LevelChip } from './LevelChip';
 import { SiteNotice } from './SiteNotice';
 
 const TIERS = [1, 2, 3, 4] as const;
 const FOLD = 5; // 카드에 처음 보이는 문제 수. 넘으면 '더 보기'로 펼친다
 const START_ID = 'target-number'; // 처음 온 사람에게 권하는 첫 문제
 
-// 홈 맨 위 소개에 쓰는 숫자: 열리는 문제 수와 레벨 범위(목록이 바뀌어도 맞게 센다). 레벨이 숫자가 아닌 문제는 백준(티어)이다
+// 홈 맨 위 소개에 쓰는 숫자: 열리는 문제 수와 레벨 범위(목록이 바뀌어도 맞게 센다)
 const READY = CATEGORIES.flatMap((c) => c.problems).filter((p) => p.load);
-const LEVELS = READY.map((p) => p.level).filter((level): level is 2 | 3 => typeof level === 'number');
+const LEVELS = READY.map((p) => p.level);
 const LEVEL_RANGE = Math.min(...LEVELS) === Math.max(...LEVELS) ? `Lv.${Math.min(...LEVELS)}` : `Lv.${Math.min(...LEVELS)}~${Math.max(...LEVELS)}`;
-const BOJ_READY = READY.length - LEVELS.length;
-
-// 단계 제목 옆 '유형마다 N문제'. 백준 문제가 더해진 유형이 섞이면 '10~12'처럼 범위로 쓴다
-const perType = (tier: 1 | 2 | 3 | 4) => {
-  const counts = CATEGORIES.filter((c) => c.tier === tier).map((c) => c.problems.length);
-  const [lo, hi] = [Math.min(...counts), Math.max(...counts)];
-  return lo === hi ? `${lo}` : `${lo}~${hi}`;
-};
 
 // 문제 줄: 레벨, 제목, 정석 풀이 이름, 봤으면 ✓. 준비 중이면 흐리게 두고 누를 수 없다
 const ProblemRow: React.FC<{ meta: ProblemMeta; seen: boolean }> = ({ meta, seen }) => {
   const body = (
     <>
-      <LevelChip level={meta.level} />
+      <span className={`level-chip lv-${meta.level}`}>Lv.{meta.level}</span>
       <span className="prob-title">{meta.title}</span>
       <span className="prob-best">정석 · {meta.bestName}</span>
       {!meta.load ? (
@@ -82,8 +73,7 @@ export const HomePage: React.FC = () => {
           코딩테스트 풀이를 <span>한 단계씩 움직이는 그림</span>으로
         </h1>
         <p className="intro-sub">
-          프로그래머스 {LEVEL_RANGE} 대표 문제 {LEVELS.length}개{BOJ_READY > 0 && `와 백준 단골 문제 ${BOJ_READY}개`}를 정석·대안·함정 세
-          풀이로 보여 줘요. 그림이 움직이는 동안 실행
+          프로그래머스 {LEVEL_RANGE} 대표 문제 {READY.length}개를 정석·대안·함정 세 풀이로 보여 줘요. 그림이 움직이는 동안 실행
           중인 코드 줄과 변수 값도 함께 바뀌어요.
         </p>
         {!resume && findProblem(START_ID)?.meta.load && (
@@ -124,7 +114,7 @@ export const HomePage: React.FC = () => {
               <h2 className="tier-title">
                 <span>{TIER_NAMES[tier]}</span>
               </h2>
-              <p className="tier-note">유형마다 {perType(tier)}문제</p>
+              <p className="tier-note">유형마다 {CATEGORIES.find((c) => c.tier === tier)!.problems.length}문제</p>
             </div>
             {/* 카드가 한 줄에 혼자 남지 않게 열 수는 카드 수로 나누어떨어지는 것만 쓴다(CSS) */}
             <div className="cat-grid" data-count={cards.length}>

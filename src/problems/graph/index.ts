@@ -6,6 +6,4 @@ export const loaders: Record<string, () => Promise<Problem>> = {
   'farthest-node': () => import('./farthest-node.ts').then((m) => m.default),
   'connect-islands': () => import('./connect-islands.ts').then((m) => m.default),
   'shared-taxi': () => import('./shared-taxi.ts').then((m) => m.default),
-  'acm-craft': () => import('./acm-craft.ts').then((m) => m.default),
-  'disjoint-set': () => import('./disjoint-set.ts').then((m) => m.default),
 };
