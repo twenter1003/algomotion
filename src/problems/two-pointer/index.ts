@@ -6,6 +6,4 @@ export const loaders: Record<string, () => Promise<Problem>> = {
   'gem-shopping': () => import('./gem-shopping.ts').then((m) => m.default),
   'equal-queues': () => import('./equal-queues.ts').then((m) => m.default),
   'number-expression': () => import('./number-expression.ts').then((m) => m.default),
-  'range-sum': () => import('./range-sum.ts').then((m) => m.default),
-  'two-solutions': () => import('./two-solutions.ts').then((m) => m.default),
 };

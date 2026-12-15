@@ -3,7 +3,6 @@ import { ChevronRight } from 'lucide-react';
 import { findProblem, searchCatalog, TIER_NAMES } from '../catalog';
 import type { Category, CategoryId } from '../engine/model';
 import { problemHref } from '../route';
-import { LevelChip } from './LevelChip';
 
 interface SidebarProps {
   currentId: string;
@@ -76,7 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentId, seen, query, onQuer
                                 ref={p.id === currentId ? currentRef : undefined}
                                 onClick={onPick}
                               >
-                                <LevelChip level={p.level} />
+                                <span className={`level-chip lv-${p.level}`}>Lv.{p.level}</span>
                                 <span className="side-p-title">{p.title}</span>
                                 {seen.has(p.id) && (
                                   <span className="seen-mark" role="img" aria-label="봤음">
@@ -87,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentId, seen, query, onQuer
                             ) : (
                               // 준비 중: 누를 수 없는 글자로만 둔다
                               <span className="side-p is-soon" aria-disabled="true">
-                                <LevelChip level={p.level} />
+                                <span className={`level-chip lv-${p.level}`}>Lv.{p.level}</span>
                                 <span className="side-p-title">{p.title}</span>
                                 <span className="sr-only">준비 중</span>
                               </span>

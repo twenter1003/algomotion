@@ -12,6 +12,4 @@ export const loaders: Record<string, () => Promise<Problem>> = {
   'maze-escape': () => import('./maze-escape.ts').then((m) => m.default),
   'ricochet-robot': () => import('./ricochet-robot.ts').then((m) => m.default),
   'oil-drilling': () => import('./oil-drilling.ts').then((m) => m.default),
-  tomato: () => import('./tomato.ts').then((m) => m.default),
-  'hide-and-seek': () => import('./hide-and-seek.ts').then((m) => m.default),
 };

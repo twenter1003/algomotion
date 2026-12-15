@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import { ChevronRight, ExternalLink, X } from 'lucide-react';
-import { findProblem, sourceName, TIER_NAMES } from '../catalog';
+import { findProblem, TIER_NAMES } from '../catalog';
 import type { CategoryId, CodeHighlights, CodeLanguage, Problem, ProblemMeta } from '../engine/model';
 import { patchFeedbackView, setFeedbackView, stepText } from '../feedback';
 import { progress } from '../progress';
@@ -14,7 +14,6 @@ import { CodePanel } from './CodePanel';
 import { CodePeek } from './CodePeek';
 import { CompareBars } from './CompareBars';
 import { FeedbackButton } from './FeedbackButton';
-import { LevelChip } from './LevelChip';
 import { Player } from './Player';
 import { RaceView } from './RaceView';
 import { ReactionBar } from './ReactionBar';
@@ -271,9 +270,9 @@ export const ProblemPage: React.FC<{ id: string; tools: HTMLElement | null }> = 
 const ProblemHead: React.FC<{ meta: ProblemMeta }> = ({ meta }) => (
   <header className="problem-head">
     <h1 className="problem-title">{meta.title}</h1>
-    <LevelChip level={meta.level} />
+    <span className={`level-chip lv-${meta.level}`}>Lv.{meta.level}</span>
     <a className="source-link" href={meta.sourceUrl} target="_blank" rel="noreferrer">
-      {sourceName(meta.sourceUrl)}에서 원문 보기
+      프로그래머스에서 원문 보기
       <ExternalLink size={14} aria-hidden="true" />
     </a>
   </header>
